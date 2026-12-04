@@ -131,19 +131,24 @@
     position: relative; width: calc(100% - 32px);
     /* ★動画の高さはここ(padding-top)で調整します
          横長 16:9 → 56.25%
-         4:3        → 75% 
+         4:3        → 75%   (今の設定)
          正方形     → 100%
          縦長 9:16  → 140%〜177% (スマホで縦撮りした動画) */
-    height: 0; padding-top: 65%;
+    height: 0; padding-top: 56.25%;
     background: #000;
   }
   /* ★操作ボタンの大きさ調整: --s を小さくするほどボタンが小さくなります
        1 = 縮小なし(元の大きさ) / 0.6 = 少し小さく / 0.5 = 半分(今の設定) / 0.4 = かなり小さく
        ※ 小さくしすぎるとボタンが押しにくくなります
        ※ もし映像が真っ黒になる端末があれば 1 に戻してください */
-  .detail-video { --s: 0.5; --up: 100%; overflow: hidden; }
+  /* ★動画を上寄せにする調整
+       --up を大きくするほど、再生画面が上にずれて上の黒帯が減ります(0% = ずらさない)
+       ずらした分だけ下に黒い空きが出るので、上の padding-top を同じくらい小さくすると詰まります
+       ※ overflow: hidden で、枠からはみ出した部分を隠しています。
+         これで映像が真っ黒になる端末があれば、この行を消して --up を 0% に戻してください */
+  .detail-video { --s: 0.5; --up: 12%; overflow: hidden; }
   .detail-video iframe {
-    position: absolute; top: 0; left: 0; border: 0;
+    position: absolute; top: calc(var(--up) * -1); left: 0; border: 0;
     width: calc(100% / var(--s)); height: calc(100% / var(--s));
     transform: scale(var(--s)); transform-origin: 0 0;
   }
