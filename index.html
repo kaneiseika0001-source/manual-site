@@ -129,12 +129,27 @@
   .detail-video {
     margin: 12px 16px 0;
     position: relative; width: calc(100% - 32px);
-    height: 0; padding-top: 90%; /* 16:9 */
+    /* ★動画の高さはここ(padding-top)で調整します
+         横長 16:9 → 56.25%
+         4:3        → 75%   (今の設定)
+         正方形     → 100%
+         縦長 9:16  → 140%〜177% (スマホで縦撮りした動画) */
+    height: 0; padding-top: 56.25%;
     background: #000;
   }
+  /* ★操作ボタンの大きさ調整: --s を小さくするほどボタンが小さくなります
+       1 = 縮小なし(元の大きさ) / 0.6 = 少し小さく / 0.5 = 半分(今の設定) / 0.4 = かなり小さく
+       ※ 小さくしすぎるとボタンが押しにくくなります
+       ※ もし映像が真っ黒になる端末があれば 1 に戻してください */
+  .detail-video { --s: 0.5; }
   .detail-video iframe {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+    position: absolute; top: 0; left: 0; border: 0;
+    width: calc(100% / var(--s)); height: calc(100% / var(--s));
+    transform: scale(var(--s)); transform-origin: 0 0;
   }
+  /* mp4を直接再生する場合: 動画の縦横比に合わせて枠が自動で決まる */
+  .detail-video.native { height: auto; padding-top: 0; }
+  .detail-video.native video { display: block; width: 100%; max-height: 75vh; background: #000; }
 
   .detail-attachments { margin: 12px 16px 0; display: flex; flex-direction: column; gap: 8px; }
   .attachment-btn {
@@ -387,6 +402,11 @@
     return m ? m[1] : '';
   }
 
+  // mp4 / webm / mov などの動画ファイルへの直接URLか
+  function isDirectVideo(url) {
+    return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(String(url || ''));
+  }
+
   /* ---- 一覧の描画 ---- */
   function cardHtml(m) {
     const meta = getMeta(m.category);
@@ -564,7 +584,13 @@
     let attachHtml = '';
 
     const fileId = getDriveFileId(m.videoUrl);
-    if (m.videoUrl && fileId) {
+    videoWrap.className = 'detail-video';
+    if (m.videoUrl && isDirectVideo(m.videoUrl)) {
+      // mp4などのファイルは <video> で直接再生(操作ボタンが小さく、再生中は自動で隠れる)
+      videoWrap.className = 'detail-video native';
+      videoWrap.innerHTML = '<video controls playsinline preload="metadata" src="' + escapeHtml(m.videoUrl) + '"></video>';
+      videoWrap.style.display = 'block';
+    } else if (m.videoUrl && fileId) {
       videoWrap.innerHTML = '<iframe src="https://drive.google.com/file/d/' + fileId + '/preview" ' +
         'allow="autoplay; fullscreen" allowfullscreen></iframe>';
       videoWrap.style.display = 'block';
