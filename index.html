@@ -146,7 +146,7 @@
        ずらした分だけ下に黒い空きが出るので、上の padding-top を同じくらい小さくすると詰まります
        ※ overflow: hidden で、枠からはみ出した部分を隠しています。
          これで映像が真っ黒になる端末があれば、この行を消して --up を 0% に戻してください */
-  .detail-video { --s: 0.5; --up: 30%; overflow: hidden; }
+  .detail-video { --s: 0.5; --up: 12%; overflow: hidden; }
   .detail-video iframe {
     position: absolute; top: calc(var(--up) * -1); left: 0; border: 0;
     width: calc(100% / var(--s)); height: calc(100% / var(--s));
